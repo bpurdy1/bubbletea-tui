@@ -9,7 +9,7 @@ import (
 
 type Config struct {
 	logging.Config
-	style.Style
+	style.Styles
 	Dev bool `env:"DEV" envDefault:"false"`
 	Dry bool `env:"DRY" envDefault:"false"`
 }

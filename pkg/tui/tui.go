@@ -7,18 +7,12 @@ import (
 
 	"github.com/charmbracelet/bubbles/list"
 	tea "github.com/charmbracelet/bubbletea"
-	"github.com/charmbracelet/lipgloss"
 
 	"github.com/bpurdy1/bubbletea-tui/pkg/command"
+	"github.com/bpurdy1/bubbletea-tui/pkg/tui/style"
 )
 
-var (
-	titleStyle        = lipgloss.NewStyle().MarginLeft(2).Bold(true).Foreground(lipgloss.Color("170"))
-	itemStyle         = lipgloss.NewStyle().PaddingLeft(4)
-	selectedItemStyle = lipgloss.NewStyle().PaddingLeft(2).Foreground(lipgloss.Color("170"))
-	resultStyle       = lipgloss.NewStyle().MarginLeft(2).Foreground(lipgloss.Color("34"))
-	breadcrumbStyle   = lipgloss.NewStyle().MarginLeft(2).Foreground(lipgloss.Color("241"))
-)
+var styles = style.NewStyles()
 
 type nodeDelegate struct{}
 
@@ -39,9 +33,9 @@ func (d nodeDelegate) Render(w io.Writer, m list.Model, index int, listItem list
 	line := fmt.Sprintf("%d. %s — %s%s", index+1, node.Cmd.Name(), node.Cmd.Short, suffix)
 
 	if index == m.Index() {
-		fmt.Fprint(w, selectedItemStyle.Render("> "+line))
+		fmt.Fprint(w, styles.SelectedItem.Render("> "+line))
 	} else {
-		fmt.Fprint(w, itemStyle.Render(line))
+		fmt.Fprint(w, styles.Item.Render(line))
 	}
 }
 
@@ -74,7 +68,7 @@ func (m *Model) buildList(node *command.Node) list.Model {
 
 	l := list.New(items, nodeDelegate{}, 60, 14)
 	l.Title = node.Cmd.Name()
-	l.Styles.Title = titleStyle
+	l.Styles.Title = styles.Title
 	l.SetShowStatusBar(false)
 	l.SetFilteringEnabled(true)
 
@@ -179,7 +173,7 @@ func (m Model) View() string {
 	var b strings.Builder
 
 	if len(m.stack) > 1 {
-		b.WriteString(breadcrumbStyle.Render(m.breadcrumb()))
+		b.WriteString(styles.Breadcrumb.Render(m.breadcrumb()))
 		b.WriteString("\n\n")
 	}
 
@@ -187,7 +181,7 @@ func (m Model) View() string {
 
 	if m.result != "" {
 		b.WriteString("\n")
-		b.WriteString(resultStyle.Render(m.result))
+		b.WriteString(styles.Result.Render(m.result))
 	}
 
 	return b.String()
